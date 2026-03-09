@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>GESTIA-SALUD v11</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+
+body{
+margin:0;
+font-family:'Segoe UI',sans-serif;
+background:linear-gradient(135deg,#4b1fa3 45%, #6a35c1 60%, #ffffff 85%);
+}
+
+/* HEADER */
+
+.header{
+background:#4b1fa3;
+color:white;
+padding:22px;
+text-align:center;
+font-size:26px;
+font-weight:bold;
+letter-spacing:1px;
+box-shadow:0 4px 20px rgba(75,31,163,0.4);
+}
+
+/* LOADER */
+
+.loader{
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:linear-gradient(135deg,#4b1fa3,#2f0e70);
+display:flex;
+align-items:center;
+justify-content:center;
+z-index:9999;
+visibility:hidden;
+opacity:0;
+transition:0.5s;
+flex-direction:column;
+color:white;
+}
+
+.loader.active{
+visibility:visible;
+opacity:1;
+}
+
+.logo-loader{
+animation:spin 2s linear infinite;
+margin-bottom:20px;
+}
+
+@keyframes spin{
+from{transform:rotate(0deg);}
+to{transform:rotate(360deg);}
+}
+
+/* CONTENEDOR */
+
+.container{
+padding:30px;
+max-width:1100px;
+margin:auto;
+}
+
+.card{
+background:white;
+padding:28px;
+border-radius:18px;
+box-shadow:0 10px 25px rgba(75,31,163,0.25);
+margin-bottom:30px;
+border-top:6px solid #4b1fa3;
+}
+
+.card h3{
+margin-top:0;
+color:#4b1fa3;
+}
+
+label{
+font-weight:500;
+color:#4b1fa3;
+}
+
+input,select{
+padding:10px;
+margin:6px 0;
+width:260px;
+border-radius:10px;
+border:1px solid #d6c8ff;
+background:#f9f6ff;
+}
+
+/* BOTON */
+
+button{
+padding:12px 25px;
+background:#4b1fa3;
+border:none;
+color:white;
+border-radius:10px;
+cursor:pointer;
+font-weight:bold;
+transition:0.3s;
+}
+
+button:hover{
+background:#2f0e70;
+transform:scale(1.05);
+}
+
+/* RESULTADO */
+
+.estado{
+margin-top:20px;
+padding:30px;
+font-size:30px;
+font-weight:bold;
+text-align:center;
+border-radius:20px;
+color:white;
+animation:brillo 1.5s infinite alternate;
+}
+
+@keyframes brillo{
+from{transform:scale(1);}
+to{transform:scale(1.05);}
+}
+
+.optimo{background:linear-gradient(90deg,#4b1fa3,#00c9ff);}
+.riesgo{background:linear-gradient(90deg,#ffb347,#ffcc33);}
+.critico{background:linear-gradient(90deg,#ff416c,#ff4b2b);}
+
+/* DIAGNOSTICO */
+
+.analisis{
+margin-top:15px;
+padding:18px;
+background:#f3f0ff;
+border-left:6px solid #4b1fa3;
+border-radius:12px;
+font-size:14px;
+line-height:1.6;
+}
+
+/* EXPLICACIONES */
+
+.explicacion{
+margin-top:18px;
+padding:18px;
+background:#f3f0ff;
+border-left:6px solid #4b1fa3;
+border-radius:12px;
+font-size:14px;
+line-height:1.6;
+}
+
+/* FIRMA PROFESIONAL */
+
+.firma{
+margin-top:60px;
+padding:40px;
+text-align:center;
+background:#ffffff;
+}
+
+.creditos{
+background:#f8f6ff;
+padding:30px;
+border-radius:14px;
+border-top:5px solid #4b1fa3;
+box-shadow:0 5px 15px rgba(75,31,163,0.2);
+max-width:650px;
+margin:auto;
+}
+
+.creditos h3{
+color:#4b1fa3;
+margin-bottom:5px;
+}
+
+.subtitulo{
+font-size:14px;
+color:#444;
+margin-bottom:20px;
+}
+
+.autor{
+margin-top:15px;
+font-size:15px;
+line-height:1.6;
+}
+
+.contacto{
+margin-top:18px;
+font-size:14px;
+line-height:1.6;
+}
+
+.nota{
+margin-top:20px;
+font-size:13px;
+color:#666;
+line-height:1.6;
+border-top:1px solid #ddd;
+padding-top:12px;
+}
+
+canvas{margin-top:20px;}
+
+</style>
+</head>
+
+<body>
+
+<div class="loader" id="loader">
+
+<svg class="logo-loader" width="150" height="150" viewBox="0 0 100 100">
+<circle cx="50" cy="50" r="45" stroke="#00c9ff" stroke-width="6" fill="none"/>
+<circle cx="50" cy="50" r="30" fill="#ffffff"/>
+<rect x="42" y="20" width="16" height="60" fill="#4b1fa3"/>
+<rect x="20" y="42" width="60" height="16" fill="#4b1fa3"/>
+<circle cx="50" cy="50" r="10" fill="#00c9ff"/>
+</svg>
+
+<div>Procesando análisis estratégico...</div>
+
+</div>
+
+<div class="header">GESTIA-SALUD</div>
+
+<div class="container">
+
+<div class="card">
+
+<h3>📊 Panel de Evaluación Estratégico</h3>
+
+<label>Dimensión de Evaluación</label><br>
+
+<select id="dimension">
+<option>Gestión Administrativa</option>
+<option>Cobertura de Servicios</option>
+<option>Calidad de Atención</option>
+<option>Ejecución Presupuestaria</option>
+<option>Abastecimiento de Medicamentos</option>
+</select><br>
+
+<label>Periodo Anterior (%)</label><br>
+<input type="number" id="anterior"><br>
+
+<label>Periodo Actual (%)</label><br>
+<input type="number" id="actual"><br>
+
+<label>Meta Institucional (%)</label><br>
+<input type="number" id="meta"><br>
+
+<button onclick="iniciar()">Analizar Indicador</button>
+
+<div id="resultado"></div>
+
+</div>
+
+<div class="card">
+
+<h3>📈 Comparativa Periodo Anterior vs Actual vs Meta</h3>
+<canvas id="barra"></canvas>
+
+<div class="explicacion">
+Este gráfico compara el desempeño del indicador entre el periodo anterior, el periodo actual y la meta institucional establecida.
+Permite identificar brechas de gestión, evaluar el avance estratégico y analizar la eficiencia institucional.
+</div>
+
+</div>
+
+<div class="card">
+
+<h3>📉 Proyección y Tendencia Estratégica</h3>
+<canvas id="linea"></canvas>
+
+<div class="explicacion">
+La tendencia proyecta el comportamiento futuro del indicador según la variación observada entre periodos.
+La línea punteada representa la meta institucional.
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+let barChart,lineChart;
+let audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+let beepInterval;
+
+function iniciarBeep(){
+beepInterval=setInterval(()=>{
+let osc=audioCtx.createOscillator();
+let gain=audioCtx.createGain();
+osc.type="sine";
+osc.frequency.setValueAtTime(1200,audioCtx.currentTime);
+gain.gain.setValueAtTime(0.3,audioCtx.currentTime);
+gain.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+0.15);
+osc.connect(gain);
+gain.connect(audioCtx.destination);
+osc.start();
+osc.stop(audioCtx.currentTime+0.15);
+},900);
+}
+
+function detenerBeep(){clearInterval(beepInterval);}
+
+function sonidoResultado(tipo){
+
+let duracion=4;
+
+let intervalo=setInterval(()=>{
+
+let osc=audioCtx.createOscillator();
+let gain=audioCtx.createGain();
+
+osc.type="square";
+osc.frequency.value=(tipo=="optimo")?900:400;
+
+gain.gain.setValueAtTime(0.25,audioCtx.currentTime);
+gain.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+0.2);
+
+osc.connect(gain);
+gain.connect(audioCtx.destination);
+
+osc.start();
+osc.stop(audioCtx.currentTime+0.2);
+
+},600);
+
+setTimeout(()=>clearInterval(intervalo),duracion*1000);
+
+}
+
+function iniciar(){
+
+document.getElementById("loader").classList.add("active");
+
+iniciarBeep();
+
+setTimeout(()=>{
+
+document.getElementById("loader").classList.remove("active");
+detenerBeep();
+
+analizar();
+
+},5000);
+
+}
+
+function analizar(){
+
+let anterior=parseFloat(document.getElementById("anterior").value);
+let actual=parseFloat(document.getElementById("actual").value);
+let meta=parseFloat(document.getElementById("meta").value);
+
+let variacion=actual-anterior;
+let proyeccion=actual+variacion;
+let brecha=meta-actual;
+
+let estado,clase,diagnostico,recomendacion;
+
+if(actual>=meta){
+estado="ÓPTIMO";
+clase="optimo";
+diagnostico="El indicador alcanza o supera la meta institucional.";
+recomendacion="Mantener estrategias de gestión actuales.";
+}
+
+else if(actual>=meta-5){
+estado="EN RIESGO";
+clase="riesgo";
+diagnostico="El indicador está cercano a la meta pero presenta brecha.";
+recomendacion="Aplicar acciones preventivas de mejora.";
+}
+
+else{
+estado="CRÍTICO";
+clase="critico";
+diagnostico="El indicador está significativamente por debajo de la meta.";
+recomendacion="Implementar acciones correctivas urgentes.";
+}
+
+document.getElementById("resultado").innerHTML=
+
+`<div class="estado ${clase}">
+RESULTADO: ${estado}
+</div>
+
+<div class="analisis">
+<strong>Brecha hacia la meta:</strong> ${brecha}%<br><br>
+
+<strong>Diagnóstico:</strong><br>
+${diagnostico}<br><br>
+
+<strong>Recomendación de gestión:</strong><br>
+${recomendacion}
+</div>`;
+
+if(clase=="optimo"||clase=="critico"){
+sonidoResultado(clase);
+}
+
+if(barChart)barChart.destroy();
+
+barChart=new Chart(document.getElementById("barra"),{
+
+type:'bar',
+
+data:{
+labels:['Anterior','Actual','Meta'],
+datasets:[{
+data:[anterior,actual,meta],
+backgroundColor:['#00c9ff','#005eff','#ffffff'],
+borderRadius:12
+}]
+},
+
+options:{
+plugins:{legend:{display:false}},
+scales:{y:{beginAtZero:true,max:100}}
+}
+
+});
+
+if(lineChart)lineChart.destroy();
+
+lineChart=new Chart(document.getElementById("linea"),{
+
+type:'line',
+
+data:{
+labels:['Anterior','Actual','Proyección'],
+datasets:[
+{
+label:"Tendencia",
+data:[anterior,actual,proyeccion],
+borderColor:'#005eff',
+backgroundColor:'rgba(0,94,255,0.15)',
+fill:true,
+tension:0.4
+},
+{
+label:"Meta",
+data:[meta,meta,meta],
+borderColor:'#00c9ff',
+borderDash:[6,6],
+pointRadius:0
+}
+]
+},
+
+options:{
+plugins:{legend:{display:true}},
+scales:{y:{beginAtZero:true,max:100}}
+}
+
+});
+
+}
+
+</script>
+
+<footer class="firma">
+
+<div class="creditos">
+
+<h3>Sistema GESTIA-SALUD</h3>
+
+<p class="subtitulo">
+Sistema de Evaluación Estratégica para Indicadores de Gestión Sanitaria
+</p>
+
+<div class="autor">
+<strong>Autor del Proyecto</strong><br>
+Dr. Willy Claudio Tarifa Aliaga<br>
+Médico Cirujano
+</div>
+
+<div class="contacto">
+<strong>Contacto Profesional</strong><br>
+Teléfono: 67075980<br>
+Correo electrónico: willy.wcta@hotmail.com
+</div>
+
+<div class="nota">
+Proyecto desarrollado como herramienta digital para el análisis,
+seguimiento y evaluación de indicadores estratégicos en servicios de salud.
+</div>
+
+</div>
+
+</footer>
+
+</body>
+</html>
